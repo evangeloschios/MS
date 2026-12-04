@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κουίζ 1.3.1 - Αυτομετασχηματιστές</title>
+<style>
+:root {
+  --b:#1d4ed8; --bd:#0f3b82; --bl:#e8f0ff; --g:#15803d; --gl:#e9f8ef;
+  --r:#b91c1c; --rl:#fff0f0; --o:#f97316; --ol:#fff7ed; --p:#6d28d9; --pl:#f3e8ff;
+  --br:#d1d5db; --tx:#1f2937;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:linear-gradient(180deg,#eef6ff,#fff); color:var(--tx); line-height:1.55; }
+header { background:linear-gradient(135deg,#0f3b82,#2563eb); color:white; text-align:center; padding:30px 16px; }
+main { max-width:1120px; margin:22px auto; padding:0 14px 42px; }
+section { background:white; border:1px solid var(--br); border-radius:18px; box-shadow:0 7px 20px #0001; margin:18px 0; padding:22px; }
+h1 { margin:0 0 8px; font-size:clamp(1.35rem,3vw,2.2rem); }
+h2 { margin-top:0; color:var(--bd); border-left:6px solid var(--b); padding-left:12px; }
+.note { background:var(--bl); border-left:5px solid var(--b); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.warn { background:var(--ol); border-left:5px solid var(--o); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:14px; }
+.box,.q,.scenario,.ex { background:#fbfdff; border:1px solid #e5e7eb; border-radius:14px; padding:14px; }
+.formula { display:inline-block; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:5px 8px; margin:3px; font-weight:800; }
+label.opt { display:block; background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; margin:6px 0; cursor:pointer; }
+input[type=text] { width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:1rem; margin:4px 0 10px; }
+button { background:var(--b); color:white; border:0; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer; margin:6px 6px 6px 0; }
+button.gray { background:#475569; } button.orange { background:var(--o); } button.purple { background:var(--p); }
+.res,.fb,.mini { display:none; margin-top:10px; border-radius:12px; padding:10px 12px; font-weight:700; }
+.ok { background:var(--gl); color:var(--g); border:1px solid #a7f3d0; }
+.bad { background:var(--rl); color:var(--r); border:1px solid #fecaca; }
+.key { display:none; background:var(--ol); border:1px solid #fed7aa; border-left:5px solid var(--o); border-radius:12px; margin-top:12px; padding:12px; }
+.sol { display:none; background:var(--pl); border:1px solid #d8b4fe; border-left:5px solid var(--p); border-radius:12px; margin-top:10px; padding:11px; }
+.correct { background:var(--gl)!important; border-color:#86efac!important; }
+.wrong { background:var(--rl)!important; border-color:#fecaca!important; }
+.bank,.dropgrid { border:1px dashed #cbd5e1; border-radius:16px; padding:14px; background:#f8fafc; touch-action:manipulation; }
+.chips { display:flex; flex-wrap:wrap; gap:10px; min-height:54px; }
+.chip { background:white; border:1px solid #cbd5e1; border-radius:999px; padding:9px 12px; cursor:grab; user-select:none; box-shadow:0 2px 7px #0000000d; }
+.chip.selected { outline:3px solid #fbbf24; background:#fffbeb; }
+.dropgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:12px; }
+.zone { background:white; border:2px dashed #cbd5e1; border-radius:16px; padding:12px; min-height:175px; }
+.zone.over { background:#eef6ff; border-color:#60a5fa; }
+.zone h3 { margin:0 0 8px; color:var(--bd); font-size:1rem; }
+.zone .chips { display:block; }
+.zone .chip { display:block; border-radius:12px; margin:7px 0; }
+.chip.good { background:var(--gl); border-color:#86efac; }
+.chip.miss { background:var(--rl); border-color:#fecaca; }
+@media print { header,button { display:none; } .key,.sol { display:block; } section { box-shadow:none; } }
+
+.sourcebox{
+  background:#d8f2d0;
+  border-left:6px solid #15803d;
+  border-radius:12px;
+  padding:13px 15px;
+  margin:12px 0;
+  color:#111827;
+}
+.sourcebox p{margin:0 0 10px}
+.sourcebox p:last-child{margin-bottom:0}
+.sourcebox .label{font-weight:800;color:#166534;margin-bottom:6px}
+
+</style>
+</head>
+<body>
+<header>
+<h1>Παρουσίαση – Εξάσκηση: Αυτομετασχηματιστές</h1>
+<p>Κεφάλαιο 1.3.1 — ορισμός ΑΜ/Σ, διαφορές από απλό Μ/Σ, σχέσεις μεταφοράς, κοινό τύλιγμα και βασικές ασκήσεις.</p>
+</header>
+<main>
+
+<section>
+<h2>Σύντομη παρουσίαση</h2>
+<div class="grid">
+<div class="box"><h3>Τι είναι ΑΜ/Σ;</h3><p>Ο αυτομετασχηματιστής έχει <strong>ένα μόνο τύλιγμα</strong>. Ένα μέρος του τυλίγματος αυτού αποτελεί το δευτερεύον.</p></div>
+<div class="box"><h3>Κοινό τμήμα</h3><p>Ένα τμήμα του τυλίγματος ανήκει ταυτόχρονα και στο πρωτεύον και στο δευτερεύον. Αυτό είναι η μεγάλη κατασκευαστική διαφορά του ΑΜ/Σ.</p></div>
+<div class="box"><h3>Βασική διαφορά</h3><p>Στον ΑΜ/Σ <strong>δεν υπάρχει ηλεκτρική μόνωση</strong> μεταξύ πρωτεύοντος και δευτερεύοντος τυλίγματος.</p></div>
+<div class="box"><h3>Σχέσεις</h3><p><span class="formula">K = W₁/W₂ = U₁/U₂</span></p><p><span class="formula">U₂ = U₁/K</span></p><p><span class="formula">I₂ = K · I₁</span></p><p><span class="formula">I = I₁ − I₂</span></p></div>
+</div>
+<div class="sourcebox">
+  <p><strong>Άρα οι ΑΜ/Σ</strong>, σε σχέση με τους γνωστούς Μ/Σ, <strong>έχουν χαμηλότερο κόστος κατασκευής</strong>, λόγω του ενός τυλίγματος, αλλά και του μικρότερου βάρους των αγωγών και επομένως και <strong>λιγότερες απώλειες</strong>, δηλ. <strong>πολύ καλύτερο βαθμό απόδοσης</strong> (που πλησιάζει το 100%).</p>
+</div>
+<div class="sourcebox">
+  <p>Το βασικό μειονέκτημα των ΑΜ/Σ είναι ότι δεν υπάρχει ηλεκτρική μόνωση μεταξύ της Χ.Τ. και της Υ.Τ. Οι ΑΜ/Σ χρησιμοποιούνται μόνο σε ειδικές περιπτώσεις και κατασκευάζονται για σχέσεις μεταφοράς που πλησιάζουν τη μονάδα (π.χ. 1/2).</p>
+</div>
+</section>
+
+<section>
+<h2>Μέρος Α — Κουίζ θεωρίας</h2>
+<div id="quizA"></div>
+<button onclick="checkA()">Έλεγχος</button><button class="gray" onclick="resetA()">Καθαρισμός</button><button class="orange" onclick="toggle('keyA')">Λύσεις</button>
+<div id="resA" class="res"></div><div id="keyA" class="key"></div>
+</section>
+
+<section>
+<h2>Μέρος Β — Drag & Drop: Έννοιες ΑΜ/Σ</h2>
+<div class="note">Σύρε κάθε καρτέλα στη σωστή κατηγορία. Σε κινητό/tablet πάτησε καρτέλα και μετά το πλαίσιο κατηγορίας.</div>
+<div class="bank"><h3>Καρτέλες</h3><div id="bank" class="chips"></div></div><br>
+<div class="dropgrid">
+<div class="zone" data-zone="structure"><h3>Α. Κατασκευή ΑΜ/Σ</h3><div class="chips"></div></div>
+<div class="zone" data-zone="difference"><h3>Β. Διαφορές από απλό Μ/Σ</h3><div class="chips"></div></div>
+<div class="zone" data-zone="types"><h3>Γ. Λειτουργία / χρήση</h3><div class="chips"></div></div>
+<div class="zone" data-zone="relations"><h3>Δ. Σχέσεις</h3><div class="chips"></div></div>
+<div class="zone" data-zone="advantage"><h3>Ε. Πλεονεκτήματα</h3><div class="chips"></div></div>
+</div>
+<button onclick="checkDrag()">Έλεγχος ταξινόμησης</button><button class="gray" onclick="resetDrag()">Ανακάτεμα</button><button class="orange" onclick="toggle('keyB')">Λύσεις</button>
+<div id="resB" class="res"></div><div id="keyB" class="key"></div>
+</section>
+
+<section>
+<h2>Μέρος Γ — Ασκήσεις υπολογισμών</h2>
+<div class="note">Γράψε μόνο αριθμό χωρίς μονάδα. Μπορείς να χρησιμοποιείς κόμμα ή τελεία στους δεκαδικούς.</div>
+<div id="exercises" class="grid"></div>
+<button onclick="checkCalcs()">Έλεγχος ασκήσεων</button><button class="gray" onclick="resetCalcs()">Καθαρισμός</button><button class="orange" onclick="toggle('keyC')">Λύσεις</button>
+<div id="resC" class="res"></div><div id="keyC" class="key"></div>
+</section>
+
+<section>
+<h2>Μέρος Δ — Σενάρια εφαρμογής</h2>
+<div class="note">Διάβασε κάθε σενάριο και επίλεξε τη σωστή απάντηση.</div>
+<div id="scenarios" class="grid"></div>
+<button onclick="checkD()">Έλεγχος</button><button class="gray" onclick="resetD()">Καθαρισμός</button><button class="orange" onclick="toggle('keyD')">Λύσεις</button>
+<div id="resD" class="res"></div><div id="keyD" class="key"></div>
+</section>
+
+</main>
+<script>
+const questions = [{"q": "Αυτομετασχηματιστής (ΑΜ/Σ) είναι Μ/Σ που έχει ένα μόνο τύλιγμα, μέρος του οποίου αποτελεί το δευτερεύον.", "choices": ["Σωστό", "Λάθος"], "correct": 0, "exp": "Σωστό. Στον ΑΜ/Σ υπάρχει ένα τύλιγμα και ένα τμήμα του είναι κοινό."}, {"q": "Στον ΑΜ/Σ υπάρχει πλήρης ηλεκτρική μόνωση μεταξύ πρωτεύοντος και δευτερεύοντος.", "choices": ["Σωστό", "Λάθος"], "correct": 1, "exp": "Λάθος. Η βασική διαφορά από τον απλό Μ/Σ είναι ότι δεν υπάρχει ηλεκτρική μόνωση μεταξύ πρωτεύοντος και δευτερεύοντος."}, {"q": "Οι ΑΜ/Σ μπορούν να είναι:", "choices": ["μόνο ανύψωσης τάσης", "μόνο υποβιβασμού τάσης", "ανύψωσης ή υποβιβασμού τάσης", "μόνο 1:1"], "correct": 2, "exp": "Όπως και οι απλοί Μ/Σ, οι ΑΜ/Σ μπορεί να είναι ανύψωσης ή υποβιβασμού τάσης."}, {"q": "Στον ΑΜ/Σ ένα τμήμα του τυλίγματος ανήκει ταυτόχρονα και στο πρωτεύον και στο δευτερεύον.", "choices": ["Λάθος", "Σωστό"], "correct": 1, "exp": "Σωστό. Αυτό είναι το κοινό τμήμα του τυλίγματος."}, {"q": "Οι σχέσεις μεταφοράς τάσης και σπειρών στους μονοφασικούς ΑΜ/Σ ισχύουν περίπου όπως και στους απλούς μονοφασικούς Μ/Σ.", "choices": ["Σωστό", "Λάθος"], "correct": 0, "exp": "Σωστό. Ισχύει περίπου K = W₁/W₂ = U₁/U₂."}, {"q": "Η σχέση μεταφοράς Κ ενός ΑΜ/Σ δίνεται από:", "choices": ["K = W₂/W₁ μόνο", "K = W₁/W₂ = U₁/U₂", "K = U₁·U₂", "K = I₁ + I₂"], "correct": 1, "exp": "Σωστά: K = W₁/W₂ = U₁/U₂."}, {"q": "Για τα ρεύματα στους μονοφασικούς ΑΜ/Σ ισχύει περίπου:", "choices": ["I₂ = K · I₁", "I₂ = U₁ · U₂", "I₂ = W₁ + W₂", "I₂ = 0 πάντα"], "correct": 0, "exp": "Από τη σχέση του βιβλίου: W₁/W₂ = I₂/I₁ = K, άρα I₂ = K·I₁."}, {"q": "Το κοινό τμήμα του τυλίγματος διαρρέεται από ρεύμα ίσο με τη διαφορά των δύο ρευμάτων.", "choices": ["Σωστό", "Λάθος"], "correct": 0, "exp": "Σωστό. Στο βιβλίο δίνεται η σχέση I = I₁ − I₂, με τις φορές ρευμάτων του σχήματος."}, {"q": "Επειδή στο κοινό τμήμα περνά μειωμένη ένταση, μπορεί να κατασκευάζεται με αγωγό μικρότερης διατομής.", "choices": ["Λάθος", "Σωστό"], "correct": 1, "exp": "Σωστό. Αυτό οδηγεί σε οικονομία υλικού σε σχέση με τον απλό Μ/Σ."}, {"q": "Ο ΑΜ/Σ είναι κατάλληλος όταν απαιτείται οπωσδήποτε ηλεκτρική απομόνωση δύο κυκλωμάτων.", "choices": ["Σωστό", "Λάθος"], "correct": 1, "exp": "Λάθος. Για ηλεκτρική απομόνωση χρησιμοποιείται Μ/Σ με ξεχωριστά τυλίγματα, όχι ΑΜ/Σ."}, {"q": "Για ίδιες περίπου διαστάσεις, ο ΑΜ/Σ μπορεί να έχει μεγαλύτερη ισχύ από έναν απλό Μ/Σ.", "choices": ["Σωστό", "Λάθος"], "correct": 0, "exp": "Σωστό, επειδή μέρος της ισχύος μεταφέρεται αγώγιμα και το κοινό τμήμα διαρρέεται από μικρότερη ένταση."}, {"q": "Αν K < 1, τότε από τη σχέση U₂ = U₁ / K ο ΑΜ/Σ λειτουργεί ως ανύψωσης τάσης.", "choices": ["Λάθος", "Σωστό"], "correct": 1, "exp": "Σωστό. Αν K είναι μικρότερο από 1, η U₂ γίνεται μεγαλύτερη από την U₁."}];
+const cards = [{"text": "Ένα μόνο τύλιγμα", "zone": "structure"}, {"text": "Κοινό τμήμα πρωτεύοντος–δευτερεύοντος", "zone": "structure"}, {"text": "Ένα μέρος του πρωτεύοντος αποτελεί το δευτερεύον", "zone": "structure"}, {"text": "Δεν υπάρχει ηλεκτρική μόνωση μεταξύ πρωτεύοντος και δευτερεύοντος", "zone": "difference"}, {"text": "Ο απλός Μ/Σ έχει δύο χωριστά τυλίγματα", "zone": "difference"}, {"text": "Προσοχή σε εφαρμογές όπου ζητείται απομόνωση", "zone": "difference"}, {"text": "Μπορεί να είναι ανύψωσης τάσης", "zone": "types"}, {"text": "Μπορεί να είναι υποβιβασμού τάσης", "zone": "types"}, {"text": "Χρησιμοποιείται για μικρή αλλαγή τάσης", "zone": "types"}, {"text": "K = W₁/W₂", "zone": "relations"}, {"text": "K = U₁/U₂", "zone": "relations"}, {"text": "U₂ = U₁/K", "zone": "relations"}, {"text": "I₂ = K · I₁", "zone": "relations"}, {"text": "I = I₁ − I₂", "zone": "relations"}, {"text": "Το κοινό τμήμα διαρρέεται από μειωμένη ένταση", "zone": "advantage"}, {"text": "Αγωγός μικρότερης διατομής στο κοινό τμήμα", "zone": "advantage"}, {"text": "Οικονομία υλικού", "zone": "advantage"}, {"text": "Μεγαλύτερη ισχύς για ίδιες διαστάσεις", "zone": "advantage"}];
+const calcs = [{"q": "1. Σε 1~ ΑΜ/Σ έχουμε U₁ = 120 V, W₁ = 100 σπείρες και W₂ = 200 σπείρες. Να βρεθούν K και U₂.", "fields": [{"label": "K =", "ans": 0.5}, {"label": "U₂ σε V =", "ans": 240}], "solution": "K = W₁/W₂ = 100/200 = 0,5. Επειδή U₂ = U₁/K, έχουμε U₂ = 120/0,5 = 240 V."}, {"q": "2. Στον προηγούμενο ΑΜ/Σ συνδέεται στο δευτερεύον ωμικός καταναλωτής R = 20 Ω. Να βρεθούν I₂, I₁ και το ρεύμα I στο κοινό τμήμα.", "fields": [{"label": "I₂ σε A =", "ans": 12}, {"label": "I₁ σε A =", "ans": 24}, {"label": "I σε A =", "ans": 12}], "solution": "I₂ = U₂/R = 240/20 = 12 A. Από I₂ = K·I₁ έχουμε I₁ = I₂/K = 12/0,5 = 24 A. Άρα I = I₁ − I₂ = 24 − 12 = 12 A."}, {"q": "3. ΑΜ/Σ έχει W₁ = 500 σπείρες, W₂ = 100 σπείρες και U₁ = 230 V. Να βρεθούν K και U₂.", "fields": [{"label": "K =", "ans": 5}, {"label": "U₂ σε V =", "ans": 46}], "solution": "K = W₁/W₂ = 500/100 = 5. U₂ = U₁/K = 230/5 = 46 V. Είναι υποβιβασμού τάσης."}, {"q": "4. ΑΜ/Σ έχει K = 4 και U₁ = 220 V. Να βρεθεί η τάση U₂.", "fields": [{"label": "U₂ σε V =", "ans": 55}], "solution": "U₂ = U₁/K = 220/4 = 55 V."}, {"q": "5. ΑΜ/Σ έχει K = 0,25 και U₁ = 100 V. Να βρεθεί η τάση U₂.", "fields": [{"label": "U₂ σε V =", "ans": 400}], "solution": "U₂ = U₁/K = 100/0,25 = 400 V. Είναι ανύψωσης τάσης."}, {"q": "6. ΑΜ/Σ έχει W₁ = 150 σπείρες και W₂ = 300 σπείρες. Αν I₁ = 20 A, να βρεθούν K και I₂.", "fields": [{"label": "K =", "ans": 0.5}, {"label": "I₂ σε A =", "ans": 10}], "solution": "K = W₁/W₂ = 150/300 = 0,5. I₂ = K·I₁ = 0,5·20 = 10 A."}, {"q": "7. ΑΜ/Σ ανύψωσης έχει U₁ = 110 V, W₁ = 100 σπείρες, W₂ = 200 σπείρες και R = 22 Ω στο δευτερεύον. Να βρεθούν U₂, I₂, I₁ και I.", "fields": [{"label": "U₂ σε V =", "ans": 220}, {"label": "I₂ σε A =", "ans": 10}, {"label": "I₁ σε A =", "ans": 20}, {"label": "I σε A =", "ans": 10}], "solution": "K = 100/200 = 0,5. U₂ = 110/0,5 = 220 V. I₂ = 220/22 = 10 A. I₁ = I₂/K = 10/0,5 = 20 A. I = I₁ − I₂ = 10 A."}, {"q": "8. ΑΜ/Σ έχει U₁ = 200 V, W₁ = 200 σπείρες, W₂ = 400 σπείρες και R = 40 Ω στο δευτερεύον. Να βρεθούν U₂, I₂, I₁ και I.", "fields": [{"label": "U₂ σε V =", "ans": 400}, {"label": "I₂ σε A =", "ans": 10}, {"label": "I₁ σε A =", "ans": 20}, {"label": "I σε A =", "ans": 10}], "solution": "K = 200/400 = 0,5. U₂ = 200/0,5 = 400 V. I₂ = 400/40 = 10 A. I₁ = 10/0,5 = 20 A. I = I₁ − I₂ = 10 A."}];
+const scenarios = [{"q": "Θέλουμε μικρή αλλαγή της τάσης, αλλά δεν μας ενδιαφέρει η ηλεκτρική απομόνωση. Ποια επιλογή ταιριάζει;", "choices": ["Αυτομετασχηματιστής", "Μ/Σ 1:1 προστασίας", "Μ/Σ οργάνων έντασης", "Ανορθωτής"], "correct": 0, "exp": "Ο ΑΜ/Σ χρησιμοποιείται για αλλαγή τάσης, αλλά δεν προσφέρει ηλεκτρική απομόνωση."}, {"q": "Σε εφαρμογή όπου απαιτείται οπωσδήποτε ηλεκτρική απομόνωση δύο κυκλωμάτων, τι πρέπει να αποφύγουμε;", "choices": ["Απλό Μ/Σ με δύο χωριστά τυλίγματα", "Αυτομετασχηματιστή", "Μ/Σ απομόνωσης", "Μ/Σ 1:1"], "correct": 1, "exp": "Ο ΑΜ/Σ δεν έχει ηλεκτρική μόνωση μεταξύ πρωτεύοντος και δευτερεύοντος."}, {"q": "Ένας ΑΜ/Σ έχει K = 0,5. Τι περιμένουμε για την τάση U₂ σε σχέση με την U₁;", "choices": ["U₂ = U₁", "U₂ < U₁", "U₂ > U₁", "U₂ = 0"], "correct": 2, "exp": "Αφού U₂ = U₁/K, όταν K = 0,5 η δευτερεύουσα τάση διπλασιάζεται."}, {"q": "Σε έναν ΑΜ/Σ το κοινό τμήμα του τυλίγματος διαρρέεται από μικρότερη ένταση. Ποιο είναι πρακτικό αποτέλεσμα;", "choices": ["Χρειάζεται πάντα διπλάσιο χαλκό", "Μπορεί να χρησιμοποιηθεί αγωγός μικρότερης διατομής", "Καταργείται ο πυρήνας", "Μηδενίζεται η τάση"], "correct": 1, "exp": "Το κοινό τμήμα μπορεί να γίνει με μικρότερη διατομή, άρα υπάρχει οικονομία υλικού."}, {"q": "Για ίδιες διαστάσεις, ποιος μπορεί να δώσει μεγαλύτερη ισχύ;", "choices": ["Ο απλός Μ/Σ πάντα", "Ο ΑΜ/Σ", "Κανένας, είναι πάντα ίσοι", "Μόνο ο Μ/Σ οργάνων"], "correct": 1, "exp": "Ο ΑΜ/Σ μπορεί να έχει μεγαλύτερη ισχύ για ίδιες διαστάσεις, επειδή μέρος της ισχύος μεταφέρεται αγώγιμα."}, {"q": "Σε ΑΜ/Σ ανύψωσης με φορτίο στο δευτερεύον, ποια σειρά υπολογισμού είναι πρακτική;", "choices": ["K → U₂ → I₂ → I₁ → I", "I → U₂ → K μόνο", "W₁ + W₂ μόνο", "Μόνο R χωρίς τάση"], "correct": 0, "exp": "Πρώτα βρίσκουμε K, μετά U₂, μετά I₂ από το φορτίο, ύστερα I₁ και τέλος το ρεύμα στο κοινό τμήμα."}];
+
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function toggle(id) {
+  const e = document.getElementById(id);
+  e.style.display = e.style.display === "block" ? "none" : "block";
+}
+function norm(v) { return String(v).trim().replace(",", "."); }
+function eq(a,b) { return Math.abs(Number(a) - Number(b)) < 0.01; }
+
+function renderA() {
+  const box = document.getElementById("quizA");
+  box.innerHTML = "";
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "q";
+    let html = `<p><b>${i+1}. ${q.q}</b></p>`;
+    q.choices.forEach((c, j) => html += `<label class="opt"><input type="radio" name="qa${i}" value="${j}"> ${c}</label>`);
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  document.getElementById("keyA").innerHTML = "<b>Λύσεις:</b><br>" + questions.map((q,i)=>`${i+1}. ${q.choices[q.correct]} — ${q.exp}`).join("<br>");
+}
+function checkA() {
+  let score = 0;
+  questions.forEach((q, i) => {
+    document.querySelectorAll(`input[name="qa${i}"]`).forEach(inp => {
+      const lab = inp.closest("label");
+      lab.classList.remove("correct","wrong");
+      if (Number(inp.value) === q.correct) lab.classList.add("correct");
+      if (inp.checked && Number(inp.value) !== q.correct) lab.classList.add("wrong");
+    });
+    const checked = document.querySelector(`input[name="qa${i}"]:checked`);
+    if (checked && Number(checked.value) === q.correct) score++;
+  });
+  const r = document.getElementById("resA");
+  r.style.display = "block";
+  r.className = "res " + (score >= 9 ? "ok" : "bad");
+  r.textContent = `Σκορ: ${score}/${questions.length}`;
+}
+function resetA() {
+  document.querySelectorAll("#quizA input").forEach(i => i.checked = false);
+  document.querySelectorAll("#quizA label").forEach(l => l.classList.remove("correct","wrong"));
+  document.getElementById("resA").style.display = "none";
+}
+
+let selected = null;
+function addChipEvents(chip) {
+  chip.draggable = true;
+  chip.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", chip.id));
+  chip.addEventListener("click", () => {
+    if (selected) selected.classList.remove("selected");
+    selected = chip;
+    chip.classList.add("selected");
+  });
+}
+function renderDrag() {
+  const bank = document.getElementById("bank");
+  bank.innerHTML = "";
+  document.querySelectorAll(".zone .chips").forEach(z => z.innerHTML = "");
+  shuffle(cards).forEach((c, i) => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.textContent = c.text;
+    chip.dataset.zone = c.zone;
+    chip.id = "chip_" + i + "_" + Math.random().toString(16).slice(2);
+    addChipEvents(chip);
+    bank.appendChild(chip);
+  });
+  document.getElementById("resB").style.display = "none";
+  document.getElementById("keyB").innerHTML =
+    "<b>Λύσεις:</b><br>" +
+    "Κατασκευή: ένα τύλιγμα, κοινό τμήμα, μέρος του πρωτεύοντος ως δευτερεύον.<br>" +
+    "Διαφορές: δεν υπάρχει ηλεκτρική μόνωση, ο απλός Μ/Σ έχει χωριστά τυλίγματα, προσοχή όπου ζητείται απομόνωση.<br>" +
+    "Λειτουργία/χρήση: ανύψωση, υποβιβασμός, μικρή αλλαγή τάσης.<br>" +
+    "Σχέσεις: K=W₁/W₂, K=U₁/U₂, U₂=U₁/K, I₂=K·I₁, I=I₁−I₂.<br>" +
+    "Πλεονεκτήματα: μειωμένη ένταση στο κοινό τμήμα, μικρότερη διατομή, οικονομία υλικού, μεγαλύτερη ισχύς για ίδιες διαστάσεις.";
+}
+function setupDrop() {
+  function enable(target, list) {
+    target.addEventListener("dragover", e => {
+      e.preventDefault();
+      const z = target.closest(".zone");
+      if (z) z.classList.add("over");
+    });
+    target.addEventListener("dragleave", e => {
+      const z = target.closest(".zone");
+      if (z && !z.contains(e.relatedTarget)) z.classList.remove("over");
+    });
+    target.addEventListener("drop", e => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData("text/plain");
+      const chip = document.getElementById(id);
+      if (chip) list.appendChild(chip);
+      const z = target.closest(".zone");
+      if (z) z.classList.remove("over");
+    });
+    target.addEventListener("click", e => {
+      if (e.target.classList && e.target.classList.contains("chip")) return;
+      if (selected && list !== selected.parentElement) {
+        list.appendChild(selected);
+        selected.classList.remove("selected");
+        selected = null;
+      }
+    });
+  }
+  enable(document.querySelector(".bank"), document.getElementById("bank"));
+  document.querySelectorAll(".zone").forEach(z => {
+    const list = z.querySelector(".chips");
+    enable(z, list);
+    enable(list, list);
+  });
+}
+function checkDrag() {
+  let score = 0;
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.classList.remove("good","miss");
+    const z = chip.closest(".zone");
+    if (z && z.dataset.zone === chip.dataset.zone) {
+      chip.classList.add("good");
+      score++;
+    } else {
+      chip.classList.add("miss");
+    }
+  });
+  const r = document.getElementById("resB");
+  r.style.display = "block";
+  r.className = "res " + (score >= 14 ? "ok" : "bad");
+  r.textContent = `Σκορ: ${score}/${cards.length}`;
+}
+function resetDrag() { renderDrag(); }
+
+function renderCalcs() {
+  const box = document.getElementById("exercises");
+  box.innerHTML = "";
+  calcs.forEach((ex, i) => {
+    const div = document.createElement("div");
+    div.className = "ex";
+    let html = `<p><b>${ex.q}</b></p>`;
+    ex.fields.forEach((f, j) => {
+      html += `<label>${f.label}</label><input type="text" data-i="${i}" data-j="${j}" placeholder="Γράψε αριθμό">`;
+    });
+    html += `<button class="purple" onclick="toggle('sol${i}')">Εμφάνιση λύσης</button><div id="mini${i}" class="mini"></div><div id="sol${i}" class="sol">${ex.solution}</div>`;
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  document.getElementById("keyC").innerHTML = "<b>Λύσεις:</b><br>" + calcs.map((ex,i)=>`${i+1}. ${ex.solution}`).join("<br>");
+}
+function checkCalcs() {
+  let score = 0, total = 0;
+  calcs.forEach((ex, i) => {
+    let local = true;
+    ex.fields.forEach((f, j) => {
+      total++;
+      const inp = document.querySelector(`input[data-i="${i}"][data-j="${j}"]`);
+      inp.classList.remove("correct","wrong");
+      if (eq(norm(inp.value), f.ans)) {
+        score++;
+        inp.classList.add("correct");
+      } else {
+        local = false;
+        inp.classList.add("wrong");
+      }
+    });
+    const m = document.getElementById("mini" + i);
+    m.style.display = "block";
+    m.className = "mini " + (local ? "ok" : "bad");
+    m.textContent = local ? "Σωστό!" : "Έλεγξε ξανά ή πάτησε «Εμφάνιση λύσης».";
+  });
+  const r = document.getElementById("resC");
+  r.style.display = "block";
+  r.className = "res " + (score >= Math.ceil(total*0.75) ? "ok" : "bad");
+  r.textContent = `Σκορ: ${score}/${total}`;
+}
+function resetCalcs() {
+  document.querySelectorAll("#exercises input").forEach(i => { i.value = ""; i.classList.remove("correct","wrong"); });
+  document.querySelectorAll("#exercises .mini,#exercises .sol").forEach(e => e.style.display = "none");
+  document.getElementById("resC").style.display = "none";
+}
+
+function renderD() {
+  const box = document.getElementById("scenarios");
+  box.innerHTML = "";
+  scenarios.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "scenario";
+    let html = `<p><b>${i+1}. ${q.q}</b></p>`;
+    q.choices.forEach((c, j) => html += `<label class="opt"><input type="radio" name="sc${i}" value="${j}"> ${c}</label>`);
+    html += `<div id="fb${i}" class="fb"></div>`;
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  document.getElementById("keyD").innerHTML = "<b>Λύσεις:</b><br>" + scenarios.map((q,i)=>`${i+1}. ${q.choices[q.correct]} — ${q.exp}`).join("<br>");
+}
+function checkD() {
+  let score = 0;
+  scenarios.forEach((q, i) => {
+    document.querySelectorAll(`input[name="sc${i}"]`).forEach(inp => {
+      const lab = inp.closest("label");
+      lab.classList.remove("correct","wrong");
+      if (Number(inp.value) === q.correct) lab.classList.add("correct");
+      if (inp.checked && Number(inp.value) !== q.correct) lab.classList.add("wrong");
+    });
+    const checked = document.querySelector(`input[name="sc${i}"]:checked`);
+    const fb = document.getElementById("fb" + i);
+    fb.style.display = "block";
+    if (checked && Number(checked.value) === q.correct) {
+      score++;
+      fb.className = "fb ok";
+      fb.textContent = "Σωστό! " + q.exp;
+    } else {
+      fb.className = "fb bad";
+      fb.textContent = "Θέλει διόρθωση. " + q.exp;
+    }
+  });
+  const r = document.getElementById("resD");
+  r.style.display = "block";
+  r.className = "res " + (score >= 5 ? "ok" : "bad");
+  r.textContent = `Σκορ: ${score}/${scenarios.length}`;
+}
+function resetD() {
+  document.querySelectorAll("#scenarios input").forEach(i => i.checked = false);
+  document.querySelectorAll("#scenarios label").forEach(l => l.classList.remove("correct","wrong"));
+  document.querySelectorAll(".fb").forEach(f => f.style.display = "none");
+  document.getElementById("resD").style.display = "none";
+}
+
+renderA();
+renderDrag();
+setupDrop();
+renderCalcs();
+renderD();
+</script>
+</body>
+</html>
